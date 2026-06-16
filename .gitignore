@@ -1,0 +1,31 @@
+# --- Secrets: NEVER commit real keys ---
+secrets.ini
+*.key
+
+# --- Generated indexes & data (the live demos use these) ---
+*.db
+chunks/
+**/source_real/*
+!**/source_real/READ_ME_FIRST.txt
+
+# --- Delphi build artifacts ---
+*.dcu
+*.exe
+*.dll
+*.o
+*.rsm
+*.identcache
+*.local
+__history/
+__recovery/
+Win32/
+Win64/
+*.~*
+
+# --- Python ---
+__pycache__/
+*.pyc
+
+# --- Analytics viewer demo: DO ship the prebuilt exe + sample db ---
+!Analytics-Viewer-Demo/CacheAnalytics.exe
+!Analytics-Viewer-Demo/sample_cache.sqlite3

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Get to Know Your Own Data — Ask</title>
+  <style>
+    :root {
+      --bg: #fafaf7;
+      --fg: #1c1c1c;
+      --muted: #777;
+      --accent: #2e75b6;
+      --accent-bg: #ebf3fb;
+      --border: #d7d2c6;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                   "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px; line-height: 1.55;
+    }
+    .wrap {
+      max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 6rem;
+    }
+    h1 { font-weight: 600; margin: 0 0 .25rem; font-size: 1.6rem; }
+    .sub { color: var(--muted); margin: 0 0 1.5rem; }
+    .corpus-row {
+      display: flex; gap: .5rem; align-items: center;
+      margin-bottom: 1rem; font-size: .92rem;
+    }
+    .corpus-row label { color: var(--muted); }
+    select, textarea, button {
+      font: inherit; color: inherit;
+    }
+    select {
+      padding: .35rem .6rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 6px;
+    }
+    .qbox {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .75rem;
+      display: flex; flex-direction: column; gap: .5rem;
+    }
+    textarea {
+      width: 100%;
+      border: 0; outline: 0; resize: vertical;
+      min-height: 84px;
+      padding: .25rem;
+      background: transparent;
+    }
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    button.ask {
+      background: var(--accent); color: white;
+      border: 0; border-radius: 8px;
+      padding: .55rem 1rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.ask:disabled {
+      background: var(--muted); cursor: default;
+    }
+    .hint { color: var(--muted); font-size: .85rem; }
+    .answer {
+      margin-top: 1.5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      min-height: 2.5rem;
+      word-wrap: break-word;
+    }
+    .answer.empty { color: var(--muted); white-space: pre-wrap; }
+    .answer h2 { font-size: 1.18rem; font-weight: 600; margin: .7rem 0 .35rem; }
+    .answer h3 { font-size: 1.04rem; font-weight: 600; margin: .6rem 0 .3rem; }
+    .answer h4 { font-size: .96rem; font-weight: 600; margin: .55rem 0 .3rem; }
+    .answer p  { margin: .55rem 0; }
+    .answer ul, .answer ol { margin: .4rem 0 .4rem 1.3rem; padding: 0; }
+    .answer li { margin: .18rem 0; }
+    .answer code {
+      font-family: Consolas, ui-monospace, Menlo, monospace;
+      background: #f0f0ec; padding: .05rem .3rem; border-radius: 4px;
+      font-size: .9em;
+    }
+    .answer pre {
+      background: #f0f0ec; padding: .6rem .8rem; border-radius: 8px;
+      overflow-x: auto; margin: .5rem 0;
+    }
+    .answer pre code { background: none; padding: 0; }
+    .answer table {
+      border-collapse: collapse; margin: .6rem 0; font-size: .92rem;
+    }
+    .answer th, .answer td {
+      border: 1px solid var(--border); padding: .3rem .6rem; text-align: left;
+    }
+    .answer th { background: var(--accent-bg); font-weight: 600; }
+    .citations {
+      margin-top: 1rem;
+      padding: .75rem 1rem;
+      background: var(--accent-bg);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+    }
+    .citations h3 {
+      margin: 0 0 .5rem; font-size: .95rem; font-weight: 600;
+    }
+    .citations ul { margin: 0; padding-left: 1.1rem; }
+    .citations li { font-size: .9rem; color: #333; margin: .2rem 0; }
+    .citations .cid {
+      font-family: Consolas, ui-monospace, Menlo, monospace;
+      color: var(--accent);
+      font-size: .82rem;
+    }
+    .err {
+      margin-top: 1rem;
+      padding: .75rem 1rem;
+      background: #fdecea; color: #8a1f12;
+      border-left: 3px solid #b3261e;
+      border-radius: 0 8px 8px 0;
+      font-size: .9rem;
+    }
+    footer {
+      margin-top: 3rem; color: var(--muted); font-size: .82rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Get to Know Your Own Data</h1>
+    <p class="sub">Ask a question about the corpus. The answer streams in.</p>
+
+    <div class="corpus-row">
+      <label for="corpus">Corpus:</label>
+      <select id="corpus"></select>
+    </div>
+
+    <div class="qbox">
+      <textarea id="q" placeholder="What would you like to ask?"></textarea>
+      <div class="row">
+        <span class="hint">Enter to send · Shift+Enter for newline</span>
+        <button id="ask" class="ask">Ask</button>
+      </div>
+    </div>
+
+    <div id="answer" class="answer empty">The answer will appear here.</div>
+    <div id="citations" class="citations" style="display:none;">
+      <h3>Sources</h3>
+      <ul id="cit-list"></ul>
+    </div>
+    <div id="err" class="err" style="display:none;"></div>
+
+    <footer>
+      Built with the system from <em>Get to Know Your Own Data</em>.
+    </footer>
+  </div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const corpusSel = $("corpus");
+  const qBox      = $("q");
+  const askBtn    = $("ask");
+  const ansBox    = $("answer");
+  const citBox    = $("citations");
+  const citList   = $("cit-list");
+  const errBox    = $("err");
+
+  // --- Hostname-aware corpus selection -------------------------------
+  // Each public subdomain maps to exactly one corpus, so the page locks
+  // to that corpus and removes the picker. Routing is unchanged: the
+  // request still goes to /api/query/<corpus>. (Falls back to the
+  // dropdown on an unknown host such as localhost, for local testing.)
+  const SUBDOMAIN_CORPUS = {
+    ask:      "books",
+    askcathy: "askcathy",
+    nflstats: "nflstats",
+    worldcup: "soccer"
+  };
+  const SUBDOMAIN_LABEL = {
+    ask:      "the books",
+    askcathy: "ARK Invest / Cathy",
+    nflstats: "the 2025 NFL season",
+    worldcup: "the World Cup (2022 & 2026), Euro 2024 and Copa America 2024"
+  };
+  const sub = location.hostname.split(".")[0].toLowerCase();
+  const lockedCorpus = SUBDOMAIN_CORPUS[sub] || null;
+  const corpusRow = document.querySelector(".corpus-row");
+
+  if (lockedCorpus) {
+    // The subdomain decides the corpus — hide the dropdown entirely.
+    if (corpusRow) corpusRow.style.display = "none";
+    const label = SUBDOMAIN_LABEL[sub];
+    if (label) {
+      const subP = document.querySelector(".sub");
+      if (subP) subP.textContent =
+        "Ask a question about " + label + ". The answer streams in.";
+    }
+  } else {
+    // Unknown host (e.g. localhost) — keep the picker for local testing.
+    fetch("/api/corpora")
+      .then(r => r.json())
+      .then(list => {
+        list.forEach(name => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          corpusSel.appendChild(opt);
+        });
+        if (list.length === 0) {
+          showError("No corpora are loaded on the server.");
+        }
+      })
+      .catch(e => showError("Could not load corpora list: " + e));
+  }
+
+  // The corpus to query: the locked one if a known subdomain, else the picker.
+  function currentCorpus() { return lockedCorpus || corpusSel.value; }
+
+  // --- Minimal Markdown renderer -------------------------------------
+  // The model answers in Markdown (headings, **bold**, tables, lists).
+  // Render it to HTML so it doesn't show raw ## and ** on screen.
+  let rawAnswer = "";
+  function esc(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function inline(s) {
+    return s
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
+  }
+  function renderMarkdown(md) {
+    const lines = esc(md).split(/\r?\n/);
+    let html = "", i = 0;
+    const isRow = (l) => /^\s*\|.*\|\s*$/.test(l);
+    const cells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+    while (i < lines.length) {
+      const line = lines[i];
+      // fenced code block
+      if (/^\s*```/.test(line)) {
+        i++; let code = [];
+        while (i < lines.length && !/^\s*```/.test(lines[i])) { code.push(lines[i]); i++; }
+        i++; html += "<pre><code>" + code.join("\n") + "</code></pre>"; continue;
+      }
+      // table (header row + |---| separator)
+      if (isRow(line) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+        const head = cells(line); i += 2; const rows = [];
+        while (i < lines.length && isRow(lines[i])) { rows.push(cells(lines[i])); i++; }
+        html += "<table><thead><tr>" + head.map(h => `<th>${inline(h)}</th>`).join("") +
+                "</tr></thead><tbody>" +
+                rows.map(r => "<tr>" + r.map(c => `<td>${inline(c)}</td>`).join("") + "</tr>").join("") +
+                "</tbody></table>";
+        continue;
+      }
+      let m;
+      if ((m = line.match(/^\s*(#{1,6})\s+(.*)$/))) {
+        const lvl = Math.min(m[1].length, 4);
+        html += `<h${lvl}>${inline(m[2].trim())}</h${lvl}>`; i++; continue;
+      }
+      if (/^\s*[-*]\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+          items.push(inline(lines[i].replace(/^\s*[-*]\s+/, ""))); i++;
+        }
+        html += "<ul>" + items.map(it => `<li>${it}</li>`).join("") + "</ul>"; continue;
+      }
+      if (/^\s*\d+\.\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          items.push(inline(lines[i].replace(/^\s*\d+\.\s+/, ""))); i++;
+        }
+        html += "<ol>" + items.map(it => `<li>${it}</li>`).join("") + "</ol>"; continue;
+      }
+      if (/^\s*$/.test(line) || /^\s*---+\s*$/.test(line)) { i++; continue; }
+      // paragraph
+      const para = [];
+      while (i < lines.length && !/^\s*$/.test(lines[i]) &&
+             !/^\s*(#{1,6})\s+/.test(lines[i]) && !/^\s*[-*]\s+/.test(lines[i]) &&
+             !/^\s*\d+\.\s+/.test(lines[i]) && !isRow(lines[i]) &&
+             !/^\s*---+\s*$/.test(lines[i]) && !/^\s*```/.test(lines[i])) {
+        para.push(lines[i]); i++;
+      }
+      html += `<p>${para.map(inline).join("<br>")}</p>`;
+    }
+    return html;
+  }
+
+  function showError(msg) {
+    errBox.textContent = msg;
+    errBox.style.display = "block";
+  }
+  function clearOutput() {
+    rawAnswer = "";
+    ansBox.innerHTML = "";
+    ansBox.classList.remove("empty");
+    citBox.style.display = "none";
+    citList.innerHTML = "";
+    errBox.style.display = "none";
+    errBox.textContent = "";
+  }
+
+  // Process the chunked SSE response body and call handlers per event.
+  async function streamSSE(resp, onDelta, onCitations, onDone, onError) {
+    if (!resp.ok) {
+      const t = await resp.text();
+      onError(`HTTP ${resp.status}: ${t}`);
+      return;
+    }
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buf = "";
+    let currentEvent = "message";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+
+      let idx;
+      while ((idx = buf.indexOf("\n\n")) !== -1) {
+        const block = buf.slice(0, idx);
+        buf = buf.slice(idx + 2);
+        let event = "message";
+        const dataLines = [];
+        for (const line of block.split("\n")) {
+          if (line.startsWith("event:")) event = line.slice(6).trim();
+          else if (line.startsWith("data:")) {
+            // SSE: strip at most ONE leading space after "data:" — using
+            // trimStart() would eat real leading spaces in the delta.
+            let d = line.slice(5);
+            if (d.startsWith(" ")) d = d.slice(1);
+            dataLines.push(d);
+          }
+        }
+        const data = dataLines.join("\n");
+        if (event === "citations") {
+          try { onCitations(JSON.parse(data)); } catch (e) { /* ignore */ }
+        } else if (event === "done") {
+          onDone();
+          return;
+        } else if (event === "error") {
+          onError(data);
+          return;
+        } else {
+          // default "message" event = a text delta
+          onDelta(data.replace(/\\n/g, "\n"));
+        }
+      }
+    }
+    onDone();
+  }
+
+  async function ask() {
+    const q = qBox.value.trim();
+    if (!q) return;
+    const corpus = currentCorpus();
+    if (!corpus) { showError("Pick a corpus first."); return; }
+
+    clearOutput();
+    askBtn.disabled = true;
+    askBtn.textContent = "...";
+
+    try {
+      const resp = await fetch(`/api/query/${encodeURIComponent(corpus)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q })
+      });
+
+      await streamSSE(
+        resp,
+        (delta) => { rawAnswer += delta; ansBox.innerHTML = renderMarkdown(rawAnswer); },
+        (cites) => {
+          if (!Array.isArray(cites) || cites.length === 0) return;
+          citList.innerHTML = "";
+          for (const c of cites) {
+            const li = document.createElement("li");
+            const cid = document.createElement("span");
+            cid.className = "cid";
+            cid.textContent = c.chunk_id;
+            li.appendChild(cid);
+            li.appendChild(document.createTextNode(
+              ` — ${c.title || c.source_path || ""} (chunk ${c.seq_num}, distance ${Number(c.distance).toFixed(3)})`
+            ));
+            citList.appendChild(li);
+          }
+          citBox.style.display = "block";
+        },
+        () => { /* done */ },
+        (msg) => showError(msg)
+      );
+    } catch (e) {
+      showError("Request failed: " + e);
+    } finally {
+      askBtn.disabled = false;
+      askBtn.textContent = "Ask";
+    }
+  }
+
+  askBtn.addEventListener("click", ask);
+  qBox.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      ask();
+    }
+  });
+})();
+</script>
+</body>
+</html>

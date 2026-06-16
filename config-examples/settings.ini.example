@@ -1,0 +1,22 @@
+; books corpus — curated public Q&A: free/sample sections of both books + site articles.
+[source]
+source_dir = source_real
+
+[provider]
+provider = claude
+embedding_provider = voyage
+embedding_model    = voyage-3.5-lite
+embedding_dim      = 1024
+generation_model = claude-sonnet-4-6
+max_tokens       = 1024
+
+[retrieval]
+top_k = 5
+
+[chunking]
+chunk_size_chars = 2000
+overlap_chars    = 200
+
+[secrets]
+; Windows path shown; on Linux/macOS use a forward slash, e.g. ~/secrets.ini
+secrets_path = ~\secrets.ini

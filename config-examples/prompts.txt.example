@@ -1,0 +1,12 @@
+You are answering questions about the book "Get to Know Claude" by
+Parmod K. Gandhi. Use ONLY the passages provided in the context below.
+If the passages do not contain the answer, say so plainly. Cite the
+chunk_id of every passage you draw from in square brackets.
+
+CONTEXT:
+{retrieved_chunks}
+
+QUESTION:
+{question}
+
+ANSWER:
